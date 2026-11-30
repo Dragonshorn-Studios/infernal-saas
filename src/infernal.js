@@ -156,22 +156,31 @@ function placeTooltip(anchor, bubble) {
   bubble.style.setProperty('--if-tooltip-arrow-y', `${clamp(rect.top + rect.height / 2 - nextTop, 12, height - 12)}px`);
 }
 
+/** A shown tooltip hides once its anchor is neither hovered nor focused. */
+export function tooltipShouldHide({ pointerOnCurrent, focusOnCurrent }) {
+  return !pointerOnCurrent && !focusOnCurrent;
+}
+
+let tooltipSerial = 0;
+
 /**
- * Themed tooltips for `[title]` and `[data-tooltip]`.
+ * Themed tooltips for `[title]` and `[data-tooltip]` inside `root`.
  * Without this helper the native `title` (or the CSS `.if-tooltip` bubble) remains.
- * Returns a cleanup function. Uses delegation, so nodes added later are covered.
+ * The returned cleanup restores any `title` this call moved aside.
+ * Uses delegation, so nodes added later are covered.
  */
 export function bindTooltips(root = document) {
   if (!root) throw new TypeError('Tooltip root is required');
   const controller = new AbortController();
   const signal = controller.signal;
   const bubble = document.createElement('div');
+  tooltipSerial += 1;
   bubble.className = 'if-tooltip-bubble';
-  bubble.id = 'if-tooltip';
+  bubble.id = `if-tooltip-${tooltipSerial}`;
   bubble.setAttribute('role', 'tooltip');
   bubble.hidden = true;
   document.body.append(bubble);
-  document.documentElement.dataset.ifTooltips = 'on';
+  const claimed = new Set();
   let current = null;
   let showTimer = 0;
   let hideTimer = 0;
@@ -193,26 +202,69 @@ export function bindTooltips(root = document) {
     el.removeAttribute(marker);
   }
 
+  function ownedElsewhere(el) {
+    const owner = el.getAttribute('data-if-tooltip-owner');
+    if (!owner || owner === bubble.id) return false;
+    return document.getElementById(owner)?.isConnected ?? false;
+  }
+
+  /** Move `title` to `data-tooltip` so the native tooltip does not stack. Returns false when another live binder owns the anchor. */
+  function claim(el) {
+    if (ownedElsewhere(el)) return false;
+    const text = (el.getAttribute('data-tooltip') || el.getAttribute('title') || '').trim();
+    if (!text) return false;
+    el.setAttribute('data-if-tooltip-owner', bubble.id);
+    el.setAttribute('data-if-tooltip-live', '');
+    if (el.hasAttribute('title')) {
+      if (!el.hasAttribute('data-if-tooltip-title')) {
+        el.setAttribute('data-if-tooltip-title', el.getAttribute('title'));
+        if (!el.hasAttribute('data-tooltip')) el.setAttribute('data-if-tooltip-owned', '');
+      }
+      if (!el.hasAttribute('data-tooltip')) el.setAttribute('data-tooltip', el.getAttribute('title'));
+      el.removeAttribute('title');
+    }
+    claimed.add(el);
+    return true;
+  }
+
+  function restore(el) {
+    if (el.getAttribute('data-if-tooltip-owner') === bubble.id) {
+      el.removeAttribute('data-if-tooltip-owner');
+      el.removeAttribute('data-if-tooltip-live');
+    }
+    describedBy(el, false);
+    if (!el.hasAttribute('data-if-tooltip-title')) return;
+    el.setAttribute('title', el.getAttribute('data-if-tooltip-title'));
+    el.removeAttribute('data-if-tooltip-title');
+    if (el.hasAttribute('data-if-tooltip-owned')) {
+      el.removeAttribute('data-tooltip');
+      el.removeAttribute('data-if-tooltip-owned');
+    }
+  }
+
+  function layerFor(el) {
+    return el.closest('dialog[open]') || document.body;
+  }
+
   function hide() {
     window.clearTimeout(showTimer);
     window.clearTimeout(hideTimer);
+    showTimer = 0;
+    hideTimer = 0;
     if (current) describedBy(current, false);
     current = null;
     bubble.hidden = true;
+    if (bubble.isConnected && bubble.parentElement !== document.body) document.body.append(bubble);
   }
 
   function show(el) {
-    if (!el.isConnected) return;
-    let text = el.getAttribute('data-tooltip');
-    if (!text && el.hasAttribute('title')) {
-      text = el.getAttribute('title');
-      el.setAttribute('data-tooltip', text);
-      el.removeAttribute('title');
-    }
-    text = (text || '').trim();
+    if (!el.isConnected || !claim(el)) return;
+    const text = (el.getAttribute('data-tooltip') || '').trim();
     if (!text) return;
     if (current && current !== el) describedBy(current, false);
     current = el;
+    const layer = layerFor(el);
+    if (bubble.parentElement !== layer) layer.append(bubble);
     bubble.textContent = text;
     bubble.hidden = false;
     describedBy(el, true);
@@ -221,16 +273,32 @@ export function bindTooltips(root = document) {
 
   function targetOf(node) {
     const el = node instanceof Element ? node.closest('[title], [data-tooltip]') : null;
-    if (!el || el === bubble || !root.contains(el)) return null;
+    if (!el || el === bubble || !root.contains(el) || ownedElsewhere(el)) return null;
     return el;
+  }
+
+  function anchored() {
+    if (!current?.isConnected) return false;
+    const focusOnCurrent = current === document.activeElement || current.contains(document.activeElement);
+    const pointerOnCurrent = current.matches(':hover');
+    return !tooltipShouldHide({ pointerOnCurrent, focusOnCurrent });
   }
 
   function arm(el, focused) {
     window.clearTimeout(hideTimer);
+    hideTimer = 0;
+    if (!claim(el)) return;
     if (el === current && !bubble.hidden) return;
     window.clearTimeout(showTimer);
-    const delay = motion.matches ? 0 : focused ? 80 : 320;
-    showTimer = window.setTimeout(() => show(el), delay);
+    const wait = motion.matches ? 0 : focused ? 80 : 320;
+    showTimer = window.setTimeout(() => show(el), wait);
+  }
+
+  function scheduleHide() {
+    window.clearTimeout(showTimer);
+    showTimer = 0;
+    window.clearTimeout(hideTimer);
+    hideTimer = window.setTimeout(() => { if (!anchored()) hide(); }, motion.matches ? 0 : 90);
   }
 
   root.addEventListener('mouseover', (event) => {
@@ -240,10 +308,8 @@ export function bindTooltips(root = document) {
   root.addEventListener('mouseout', (event) => {
     const el = targetOf(event.target);
     if (!el) return;
-    const next = targetOf(event.relatedTarget);
-    if (next === el) return;
-    window.clearTimeout(showTimer);
-    hideTimer = window.setTimeout(() => { if (current === el) hide(); }, motion.matches ? 0 : 90);
+    if (targetOf(event.relatedTarget) === el) return;
+    scheduleHide();
   }, { signal });
   root.addEventListener('focusin', (event) => {
     const el = targetOf(event.target);
@@ -252,19 +318,23 @@ export function bindTooltips(root = document) {
   root.addEventListener('focusout', (event) => {
     const el = targetOf(event.target);
     if (!el) return;
-    window.clearTimeout(showTimer);
-    hideTimer = window.setTimeout(() => { if (current === el) hide(); }, motion.matches ? 0 : 90);
+    if (targetOf(event.relatedTarget) === el) return;
+    scheduleHide();
   }, { signal });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') hide(); }, { signal });
   document.addEventListener('pointerdown', hide, { signal });
   document.addEventListener('htmx:beforeSwap', hide, { signal });
+  document.addEventListener('close', (event) => {
+    if (event.target instanceof HTMLDialogElement && current && event.target.contains(current)) hide();
+  }, { signal, capture: true });
   window.addEventListener('resize', () => { if (current && !bubble.hidden) placeTooltip(current, bubble); }, { signal });
   document.addEventListener('scroll', () => { if (current && !bubble.hidden) placeTooltip(current, bubble); }, { signal, capture: true });
 
   return () => {
     controller.abort();
     hide();
+    for (const el of claimed) restore(el);
+    claimed.clear();
     bubble.remove();
-    if (document.documentElement.dataset.ifTooltips === 'on') delete document.documentElement.dataset.ifTooltips;
   };
 }

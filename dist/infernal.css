@@ -129,7 +129,7 @@ button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.46;cur
 .if-menu-item{display:flex;gap:10px;align-items:center;width:100%;border:0;border-radius:5px;color:var(--if-text-soft);text-align:left;padding:9px;background:transparent;font-size:12px}
 .if-menu-item:hover{background:var(--if-surface-hover);color:var(--if-text)}
 .if-tooltip{position:relative}.if-tooltip:hover::after,.if-tooltip:focus-visible::after{content:attr(data-tooltip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);padding:6px 9px;background:var(--if-text);color:var(--if-bg);border-radius:5px;white-space:nowrap;font:11px var(--if-font);z-index:10}
-html[data-if-tooltips="on"] .if-tooltip:hover::after,html[data-if-tooltips="on"] .if-tooltip:focus-visible::after{content:none}
+.if-tooltip[data-if-tooltip-live]:hover::after,.if-tooltip[data-if-tooltip-live]:focus-visible::after{content:none}
 .if-tooltip-bubble{position:fixed;top:0;left:0;z-index:50;max-width:min(320px,calc(100vw - 16px));padding:6px 9px;border:1px solid var(--if-tooltip-border);border-radius:var(--if-tooltip-radius);background:var(--if-surface-2);color:var(--if-text);box-shadow:0 8px 24px color-mix(in srgb,var(--if-text) 18%,transparent);font:12px/1.45 var(--if-font);overflow-wrap:anywhere;pointer-events:none}
 .if-tooltip-bubble[hidden]{display:none}
 .if-tooltip-bubble::after{content:"";position:absolute;width:8px;height:8px;background:inherit;transform:rotate(45deg)}
@@ -209,6 +209,7 @@ th[title],th[data-tooltip]{cursor:help}
 .if-rail-account__trigger::-webkit-details-marker{display:none}
 .if-rail-account__trigger::marker{content:""}
 .if-rail-account[open]>.if-rail-account__trigger{background:var(--if-surface-hover);color:var(--if-text)}
+/* Viewport-anchored so a scrolling rail cannot clip it. Lines up with the avatar when the rail is flush to the viewport's bottom-left, as in the full-height shell. */
 .if-rail-account__menu{position:fixed;left:calc(var(--if-rail-width) + 6px);bottom:12px;z-index:20;min-width:220px;max-width:min(320px,calc(100vw - 80px))}
 .if-rail-account__who{display:flex;flex-direction:column;gap:2px;padding:8px 9px 9px;margin-bottom:4px;border-bottom:1px solid var(--if-line);overflow-wrap:anywhere}
 .if-rail-account__who strong{color:var(--if-text);font-size:13px}
