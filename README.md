@@ -18,8 +18,10 @@ Copy [`dist/infernal.css`](dist/infernal.css) and optionally [`dist/infernal.js`
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Dragonshorn-Studios/infernal-saas@main/dist/infernal.css">
 <script type="module">
-  import { bindTabs } from 'https://cdn.jsdelivr.net/gh/Dragonshorn-Studios/infernal-saas@main/dist/infernal.js';
+  import { bindTabs, bindTooltips, bindRailAccount } from 'https://cdn.jsdelivr.net/gh/Dragonshorn-Studios/infernal-saas@main/dist/infernal.js';
   bindTabs(document);
+  bindTooltips(document);
+  bindRailAccount(document);
 </script>
 ```
 

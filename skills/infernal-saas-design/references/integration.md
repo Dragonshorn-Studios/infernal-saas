@@ -12,10 +12,12 @@ For local/installed source, copy `dist/infernal.css` and optionally `dist/infern
 Optional ESM utilities:
 
 ```js
-import { bindTabs, bindContextRail, setAppearance } from './infernal.js';
+import { bindTabs, bindContextRail, bindRailAccount, bindTooltips, setAppearance } from './infernal.js';
 setAppearance({ theme: 'dark', brand: 'mergehenna' });
 const cleanup = bindTabs(document);
-// Call cleanup() when the host view is destroyed.
+const releaseTooltips = bindTooltips(document);
+const releaseAccount = bindRailAccount(document);
+// Call each returned function when the host view is destroyed.
 ```
 
 The tabs utility expects `[data-if-tablist]` containing `[role=tab][aria-controls]` referencing a panel ID. The rail utility expects buttons with `data-if-rail-area` and accepts an `onChange(area)` callback that lets the host render contextual sidebar contents. Keep pinned workspace state in the app, not the library.
