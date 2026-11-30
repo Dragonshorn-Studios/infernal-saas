@@ -20,7 +20,7 @@ const releaseAccount = bindRailAccount(document);
 // Call each returned function when the host view is destroyed.
 ```
 
-The tabs utility expects `[data-if-tablist]` containing `[role=tab][aria-controls]` referencing a panel ID. The rail utility expects buttons with `data-if-rail-area` and accepts an `onChange(area)` callback that lets the host render contextual sidebar contents. Keep pinned workspace state in the app, not the library.
+The tabs utility expects `[data-if-tablist]` containing `[role=tab][aria-controls]` referencing a panel ID. The rail utility expects buttons with `data-if-rail-area` and accepts an `onChange(area)` callback that lets the host render contextual sidebar contents. Keep pinned workspace state in the app, not the library. `bindRailAccount` places `.if-rail-account__menu` beside its trigger and closes it on an outside pointer or Escape. `bindTooltips` reads `title` or `data-tooltip`; while it is active, a `title` update on the same element changes the bubble, and cleanup writes the latest `title` back.
 
 Token usage: `var(--if-bg)`, `var(--if-surface)`, `var(--if-text)`, `var(--if-accent)`, `var(--if-line)`, `var(--if-success)`, `var(--if-danger)`.
 

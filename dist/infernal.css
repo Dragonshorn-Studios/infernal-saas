@@ -209,12 +209,12 @@ th[title],th[data-tooltip]{cursor:help}
 .if-rail-account__trigger::-webkit-details-marker{display:none}
 .if-rail-account__trigger::marker{content:""}
 .if-rail-account[open]>.if-rail-account__trigger{background:var(--if-surface-hover);color:var(--if-text)}
-/* Viewport-anchored so a scrolling rail cannot clip it. Lines up with the avatar when the rail is flush to the viewport's bottom-left, as in the full-height shell. */
-.if-rail-account__menu{position:fixed;left:calc(var(--if-rail-width) + 6px);bottom:12px;z-index:20;min-width:220px;max-width:min(320px,calc(100vw - 80px))}
+/* Beside the trigger when script is absent. bindRailAccount lifts the open menu to fixed coordinates so overflow cannot clip it. */
+.if-rail-account__menu{position:absolute;left:calc(100% + 8px);bottom:0;z-index:20;min-width:220px;max-width:min(320px,calc(100vw - 16px))}
+.if-rail-account__menu[data-if-placed]{position:fixed;right:auto;bottom:auto}
 .if-rail-account__who{display:flex;flex-direction:column;gap:2px;padding:8px 9px 9px;margin-bottom:4px;border-bottom:1px solid var(--if-line);overflow-wrap:anywhere}
 .if-rail-account__who strong{color:var(--if-text);font-size:13px}
 .if-rail-account__menu form{margin:0}
-.if-rail--row .if-rail-account__menu{left:auto;right:8px;bottom:auto;top:56px}
 .if-context-nav{position:relative;z-index:6;background:var(--if-bg-raised);border-right:1px solid var(--if-line);padding:18px 11px;min-width:0;display:flex;flex-direction:column}
 .if-context-nav__head{padding:0 9px 16px;display:flex;align-items:center;justify-content:space-between;gap:9px}
 .if-context-nav__title{font-weight:750;font-size:14px}.if-context-nav__section{font:700 10px var(--if-mono);letter-spacing:.1em;color:var(--if-muted);text-transform:uppercase;padding:15px 10px 7px}
@@ -224,7 +224,19 @@ th[title],th[data-tooltip]{cursor:help}
 .if-context-nav__scroll{overflow-y:auto;flex:1;min-height:0}.if-rail-workspace{font:10px var(--if-mono);color:var(--if-muted);padding:4px 10px 10px}
 .if-rail-content{min-width:0;display:flex;flex-direction:column}.if-rail-content__bar{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--if-line);background:var(--if-bg-raised)}
 .if-rail-layout.is-collapsed{grid-template-columns:60px 0 minmax(0,1fr)}.if-rail-layout.is-collapsed .if-context-nav{overflow:hidden;padding:0;visibility:hidden;border:0}
-@media(max-width:720px){.if-rail-layout{grid-template-columns:52px minmax(0,1fr);min-height:540px}.if-rail{--if-rail-width:52px;padding:9px 0}.if-rail__scroll{padding:0 5px}.if-rail__button{width:38px;height:38px}.if-rail-account__menu{bottom:8px}.if-rail--row{flex-direction:row;width:auto;border-right:0;border-bottom:1px solid var(--if-line);overflow-x:auto}.if-rail--row .if-rail__scroll{flex-direction:row;overflow-x:auto;overflow-y:hidden}.if-rail--row .if-rail__logo{margin-bottom:0}.if-rail--row .if-rail-account__menu{left:auto;right:8px;bottom:auto;top:56px}.if-context-nav{grid-column:2;grid-row:1;padding:10px}.if-rail-content{grid-column:1/-1;grid-row:2;border-top:1px solid var(--if-line)}.if-rail-layout.is-collapsed{grid-template-columns:52px minmax(0,1fr)}.if-rail-layout.is-collapsed .if-rail-content{grid-row:1;grid-column:2}}
+@media(max-width:720px){.if-rail-layout{grid-template-columns:52px minmax(0,1fr);min-height:540px}.if-rail{--if-rail-width:52px;padding:9px 0}.if-rail__scroll{padding:0 5px}.if-rail__button{width:38px;height:38px}.if-context-nav{grid-column:2;grid-row:1;padding:10px}.if-rail-content{grid-column:1/-1;grid-row:2;border-top:1px solid var(--if-line)}.if-rail-layout.is-collapsed{grid-template-columns:52px minmax(0,1fr)}.if-rail-layout.is-collapsed .if-rail-content{grid-row:1;grid-column:2}}
+.if-rail--row{flex-direction:row;align-items:center;width:auto;height:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--if-line);overflow-x:auto}
+.if-rail--row .if-rail__scroll{flex-direction:row;width:auto;overflow-x:auto;overflow-y:hidden;padding:0 6px}
+.if-rail--row .if-rail__foot{flex-direction:row;margin-top:0;margin-left:auto}
+.if-rail--row .if-rail__logo{margin:0 8px 0 0}
+.if-rail--row .if-rail__button[aria-pressed="true"]::before{left:10px;top:-9px;width:20px;height:3px}
+.if-rail--row .if-rail-account__menu{left:auto;right:0;bottom:auto;top:calc(100% + 8px)}
+.if-rail-layout:has(.if-rail--row){grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+.if-rail-layout:has(.if-rail--row)>.if-rail{grid-column:1;grid-row:1}
+.if-rail-layout:has(.if-rail--row)>.if-context-nav{grid-column:1;grid-row:2;border-right:0;border-bottom:1px solid var(--if-line)}
+.if-rail-layout:has(.if-rail--row)>.if-rail-content{grid-column:1;grid-row:3;border-top:0}
+.if-rail-layout.is-collapsed:has(.if-rail--row){grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.if-rail-layout.is-collapsed:has(.if-rail--row)>.if-rail-content{grid-column:1;grid-row:2}
 @media(max-width:900px){.if-reviewer-grid{grid-template-columns:1fr}.if-reviewer-run{grid-template-columns:110px 1fr}.if-reviewer-run__owner{display:none}}
 @media (max-width:1050px){.if-app{grid-template-columns:70px minmax(0,1fr)}.if-sidebar{padding:20px 9px}.if-brand__title,.if-brand__caption,.if-nav-title,.if-nav-link .if-nav-text,.if-sidebar__footer{display:none}.if-brand{padding:0;justify-content:center}.if-nav-link{justify-content:center}.if-content{padding:20px}.if-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:680px){.if-app{display:block}.if-sidebar{position:static;display:flex;flex-direction:row;padding:8px 12px;gap:7px;overflow:auto}.if-sidebar nav{display:flex}.if-sidebar .if-nav-title,.if-sidebar__footer{display:none}.if-nav-link{min-width:37px;padding:9px}.if-brand{margin-right:8px}.if-topbar{padding:10px 15px;flex-wrap:wrap}.if-content{padding:17px}.if-grid,.if-grid--two{grid-template-columns:1fr}.if-section-heading{align-items:flex-start;flex-direction:column}}

@@ -23,6 +23,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install
+        run: npm install
       - name: Validate and build
         run: npm run check
       - uses: actions/configure-pages@v5
