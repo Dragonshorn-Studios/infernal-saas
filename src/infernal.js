@@ -123,9 +123,15 @@ export function bindRailAccount(root = document) {
     return Boolean(pop && (pop === node || pop.contains(node)));
   }
 
+  const hiddenAvatars = new Set();
+  function hideAvatar(img) {
+    img.dataset.ifAvatarFailed = '';
+    img.style.display = 'none';
+    hiddenAvatars.add(img);
+  }
   root.querySelectorAll('.if-rail__avatar img').forEach((img) => {
-    if (img.complete && img.naturalWidth === 0) img.remove();
-    else img.addEventListener('error', () => img.remove(), { signal });
+    if (img.complete && img.naturalWidth === 0) hideAvatar(img);
+    else img.addEventListener('error', () => hideAvatar(img), { signal });
   });
   root.addEventListener('toggle', (event) => {
     const menu = event.target;
@@ -142,12 +148,12 @@ export function bindRailAccount(root = document) {
   }, { signal });
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
-    const open = menus().filter((menu) => menu.open);
-    if (!open.length) return;
-    for (const menu of open) {
-      menu.open = false;
-      menu.querySelector('summary')?.focus();
-    }
+    const active = document.activeElement;
+    const menu = menus().find((item) => item.open && owns(item, active));
+    if (!menu) return;
+    const summary = menu.querySelector('summary');
+    menu.open = false;
+    if (active !== summary) summary?.focus();
   }, { signal });
   const reposition = () => { for (const menu of menus()) if (menu.open) place(menu); };
   window.addEventListener('resize', reposition, { signal });
@@ -155,6 +161,11 @@ export function bindRailAccount(root = document) {
   return () => {
     controller.abort();
     for (const menu of [...floating.keys()]) park(menu);
+    for (const img of hiddenAvatars) {
+      delete img.dataset.ifAvatarFailed;
+      img.style.display = '';
+    }
+    hiddenAvatars.clear();
   };
 }
 
@@ -288,17 +299,20 @@ export function bindTooltips(root = document) {
   /** Move `title` aside so the native tooltip does not stack. A later `title` update replaces the shown text. */
   function claim(el) {
     if (ownedElsewhere(el)) return false;
-    if (el.hasAttribute('title')) {
-      const title = el.getAttribute('title');
+    const liveTitle = el.hasAttribute('title') ? el.getAttribute('title') : null;
+    const text = (liveTitle ?? el.getAttribute('data-tooltip') ?? '').trim();
+    if (!text) return false;
+    if (liveTitle !== null) {
       if (!el.hasAttribute('data-if-tooltip-seen')) {
         el.setAttribute('data-if-tooltip-seen', '');
         el.setAttribute('data-if-tooltip-had-data', el.hasAttribute('data-tooltip') ? '1' : '0');
         if (el.hasAttribute('data-tooltip')) el.setAttribute('data-if-tooltip-data', el.getAttribute('data-tooltip'));
       }
-      el.setAttribute('data-if-tooltip-title', title);
-      el.setAttribute('data-tooltip', title);
+      el.setAttribute('data-if-tooltip-title', liveTitle);
+      el.setAttribute('data-tooltip', liveTitle);
+      el.setAttribute('data-if-tooltip-written', liveTitle);
       if (!hasAccessibleName(el)) {
-        el.setAttribute('aria-label', title.trim());
+        el.setAttribute('aria-label', liveTitle.trim());
         el.setAttribute('data-if-tooltip-label', '');
       } else if (el.hasAttribute('data-if-tooltip-label')) {
         el.removeAttribute('aria-label');
@@ -306,8 +320,6 @@ export function bindTooltips(root = document) {
       }
       el.removeAttribute('title');
     }
-    const text = (el.getAttribute('data-tooltip') || '').trim();
-    if (!text) return false;
     el.setAttribute('data-if-tooltip-owner', bubble.id);
     el.setAttribute('data-if-tooltip-live', '');
     claimed.add(el);
@@ -328,8 +340,13 @@ export function bindTooltips(root = document) {
       el.setAttribute('title', el.getAttribute('data-if-tooltip-title'));
     }
     el.removeAttribute('data-if-tooltip-title');
-    if (el.getAttribute('data-if-tooltip-had-data') === '0') el.removeAttribute('data-tooltip');
-    else if (el.hasAttribute('data-if-tooltip-data')) el.setAttribute('data-tooltip', el.getAttribute('data-if-tooltip-data'));
+    const written = el.getAttribute('data-if-tooltip-written');
+    const hostKeptTip = written !== null && el.getAttribute('data-tooltip') !== written;
+    el.removeAttribute('data-if-tooltip-written');
+    if (!hostKeptTip) {
+      if (el.getAttribute('data-if-tooltip-had-data') === '0') el.removeAttribute('data-tooltip');
+      else if (el.hasAttribute('data-if-tooltip-data')) el.setAttribute('data-tooltip', el.getAttribute('data-if-tooltip-data'));
+    }
     el.removeAttribute('data-if-tooltip-data');
     el.removeAttribute('data-if-tooltip-had-data');
     el.removeAttribute('data-if-tooltip-seen');
@@ -439,10 +456,26 @@ export function bindTooltips(root = document) {
   document.addEventListener('close', (event) => {
     if (event.target instanceof HTMLDialogElement && current && event.target.contains(current)) hide();
   }, { signal, capture: true });
-  window.addEventListener('resize', () => { if (current && !bubble.hidden) placeTooltip(current, bubble); }, { signal });
-  document.addEventListener('scroll', () => { if (current && !bubble.hidden) placeTooltip(current, bubble); }, { signal, capture: true });
+  function follow() {
+    if (!current || bubble.hidden) return;
+    if (!current.isConnected) hide();
+    else placeTooltip(current, bubble);
+  }
+  window.addEventListener('resize', follow, { signal });
+  document.addEventListener('scroll', follow, { signal, capture: true });
+  const observed = root.nodeType === 9 ? root.documentElement : root;
+  const observer = new window.MutationObserver(() => {
+    if (current && !current.isConnected) hide();
+    else if (pending && !pending.isConnected) {
+      window.clearTimeout(showTimer);
+      showTimer = 0;
+      pending = null;
+    }
+  });
+  if (observed) observer.observe(observed, { childList: true, subtree: true });
 
   return () => {
+    observer.disconnect();
     controller.abort();
     hide();
     for (const el of claimed) restore(el);

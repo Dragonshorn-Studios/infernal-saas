@@ -67,7 +67,7 @@ export async function checkBehaviors(modulePath) {
   const broken = document.getElementById('broken');
   Object.defineProperty(broken, 'naturalWidth', { configurable: true, get: () => 0 });
   const releaseAccount = bindRailAccount(document);
-  assert(!document.getElementById('broken'), 'a broken avatar image is removed');
+  assert(broken?.isConnected && broken.style.display === 'none', 'a broken avatar image is hidden so the initials show');
 
   const one = document.getElementById('one');
   one.open = true;
@@ -93,9 +93,16 @@ export async function checkBehaviors(modulePath) {
   floating?.querySelector('button')?.dispatchEvent(new railWindow.PointerEvent('pointerdown', { bubbles: true }));
   assert(two.open, 'a pointer inside the lifted menu does not close it');
 
+  const field = document.createElement('input');
+  document.body.append(field);
+  field.focus();
   document.dispatchEvent(new railWindow.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  assert(!two.open, 'Escape closes the account menu');
-  assert(document.activeElement === document.getElementById('two-trigger'), 'Escape returns focus to the account trigger');
+  assert(two.open, 'Escape outside the account menu leaves it open');
+  assert(document.activeElement === field, 'Escape outside the account menu keeps focus');
+  floating.querySelector('button').focus();
+  document.dispatchEvent(new railWindow.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  assert(!two.open, 'Escape inside the account menu closes it');
+  assert(document.activeElement === document.getElementById('two-trigger'), 'Escape inside the account menu returns focus to the trigger');
 
   const dialog = document.getElementById('account-dialog');
   dialog.showModal();
@@ -104,6 +111,7 @@ export async function checkBehaviors(modulePath) {
   assert(dialogPop?.parentElement === dialog, 'an account menu inside an open dialog stays in that dialog');
   releaseAccount();
   assert(document.getElementById('in-dialog').contains(dialogPop), 'cleanup parks lifted menus');
+  assert(broken.style.display === '', 'cleanup shows an avatar image the helper had hidden');
   railWindow.close();
 
   const tipWindow = new Window({ url: 'http://localhost/', width: 800, height: 800 });
@@ -154,7 +162,35 @@ export async function checkBehaviors(modulePath) {
   tipDialog.dispatchEvent(new tipWindow.Event('close', { bubbles: false }));
   assert(bubble().hidden, 'closing the dialog hides its tooltip');
 
+  const doomed = tipWindow.document.createElement('button');
+  doomed.title = 'Gone';
+  doomed.textContent = 'Gone';
+  tipWindow.document.body.append(doomed);
+  rect(doomed, { left: 20, top: 80, right: 100, bottom: 112, width: 80, height: 32 });
+  doomed.dispatchEvent(new tipWindow.MouseEvent('mouseover', { bubbles: true }));
+  tipWindow.advance(320);
+  assert(bubble().textContent === 'Gone' && !bubble().hidden, 'a hovered control shows its tooltip');
+  doomed.remove();
+  await Promise.resolve();
+  assert(bubble().hidden, 'removing a hovered control hides its tooltip');
+
+  const hostTip = tipWindow.document.createElement('button');
+  hostTip.setAttribute('data-tooltip', 'A');
+  hostTip.setAttribute('title', 'native');
+  hostTip.textContent = 'Host';
+  tipWindow.document.body.append(hostTip);
+  hostTip.dispatchEvent(new tipWindow.MouseEvent('mouseover', { bubbles: true }));
+  tipWindow.advance(320);
+  hostTip.setAttribute('data-tooltip', 'B');
+  const blank = tipWindow.document.createElement('button');
+  blank.setAttribute('title', '   ');
+  blank.textContent = 'Blank';
+  tipWindow.document.body.append(blank);
+  blank.dispatchEvent(new tipWindow.MouseEvent('mouseover', { bubbles: true }));
+
   releaseTips();
+  assert(hostTip.getAttribute('data-tooltip') === 'B', 'cleanup keeps a data-tooltip the host changed');
+  assert(blank.getAttribute('title') === '   ', 'cleanup leaves an empty title in place');
   assert(icon.getAttribute('title') === 'Preferences', 'cleanup restores the latest title');
   assert(!icon.hasAttribute('aria-label'), 'cleanup removes the accessible name the helper added');
   assert(!icon.hasAttribute('data-tooltip'), 'cleanup removes a data-tooltip the helper created');

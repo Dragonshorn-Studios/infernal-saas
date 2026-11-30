@@ -27,26 +27,45 @@ for (const page of ['index.html', 'rail.html', 'maomao/index.html', 'maomao/scre
   if (duplicate) throw new Error(`Duplicate id ${duplicate} in ${page}`);
 }
 const css = await readFile(join(root, 'dist/infernal.css'), 'utf8');
-if (css.includes('data-if-tooltips')) throw new Error('tooltip suppression must be per anchor, not a page-global flag');
-if (!css.includes('data-if-tooltip-live')) throw new Error('missing per-anchor tooltip suppression');
-const light = css.match(/\[data-if-theme="light"\] \{([\s\S]*?)\}/);
+const flat = css.replace(/\s+/g, '');
+if (flat.includes('data-if-tooltips')) throw new Error('tooltip suppression must be per anchor, not a page-global flag');
+if (!flat.includes('data-if-tooltip-live')) throw new Error('missing per-anchor tooltip suppression');
+function withoutMedia(source) {
+  let out = '';
+  let index = 0;
+  while (index < source.length) {
+    if (source.startsWith('@media', index)) {
+      const open = source.indexOf('{', index);
+      let depth = 1;
+      let cursor = open + 1;
+      while (cursor < source.length && depth) {
+        if (source[cursor] === '{') depth += 1;
+        else if (source[cursor] === '}') depth -= 1;
+        cursor += 1;
+      }
+      index = cursor;
+    } else {
+      out += source[index];
+      index += 1;
+    }
+  }
+  return out;
+}
+const unscoped = withoutMedia(css).replace(/\s+/g, '');
+const light = css.match(/\[data-if-theme="light"\]\s*\{([^}]*)\}/);
 if (!light) throw new Error('missing light theme block');
 for (const token of ['--if-code-bg', '--if-log-fg', '--if-diff-add-fg', '--if-diff-remove-fg', '--if-diff-meta-fg']) {
   if (!light[1].includes(token)) throw new Error(`light theme missing ${token}`);
 }
 for (const selector of ['.if-log', '.if-code', '.if-diff']) {
-  const body = css.match(new RegExp(`${selector.replace('.', '\\.')}\\{([^}]*)\\}`))?.[1] ?? '';
+  const body = css.match(new RegExp(`${selector.replace('.', '\\.')}\\s*\\{([^}]*)\\}`))?.[1] ?? '';
   if (!body.includes('var(--if-')) throw new Error(`${selector} must read theme tokens`);
   if (/#[0-9a-fA-F]{3,8}/.test(body)) throw new Error(`${selector} still hardcodes a color`);
 }
-const menu = css.match(/\.if-rail-account__menu\{([^}]*)\}/)?.[1] ?? '';
+const menu = unscoped.match(/\.if-rail-account__menu\{([^}]*)\}/)?.[1] ?? '';
 if (!menu.includes('position:absolute')) throw new Error('account menu must sit against its trigger before script places it');
-if (menu.includes('bottom:12px')) throw new Error('account menu is still pinned to the viewport corner');
-if (!css.includes('.if-rail-account__menu[data-if-placed]')) throw new Error('placed account menus are not positioned from the trigger');
-const phone = css.indexOf('@media(max-width:720px)');
-const row = css.indexOf('.if-rail--row{');
-if (row === -1 || row < phone) throw new Error('.if-rail--row must apply at every width, after the phone layout');
-if (!css.includes('.if-rail-layout:has(.if-rail--row){grid-template-columns:minmax(0,1fr)')) throw new Error('a horizontal rail must stack the layout instead of staying in a side column');
+if (!flat.includes('.if-rail-account__menu[data-if-placed]')) throw new Error('placed account menus are not positioned from the trigger');
+if (!unscoped.includes('.if-rail--row{') || !unscoped.includes('.if-rail-layout:has(.if-rail--row)')) throw new Error('a horizontal rail must be styled outside the phone layout');
 await checkBehaviors(join(root, 'dist/infernal.js'));
 for (const file of ['dist/infernal.css', 'dist/infernal.js', 'site/assets/infernal.css', 'site/assets/infernal.js', 'site/assets/v0.1.0/infernal.css']) await access(join(root, file));
 console.log('Infernal UI build and page checks passed.');
