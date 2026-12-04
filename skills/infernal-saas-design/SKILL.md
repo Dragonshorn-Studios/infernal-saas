@@ -10,9 +10,10 @@ Use the existing system, not improvised one-off styling. Treat this skill as the
 ## Workflow
 
 1. Inspect the consuming app's framework, existing components, theme switch and accessibility conventions.
-2. Select `machine` (Sumomo/coding) or `mergehenna` (Maomao/review) as the brand; support both `dark` and `light` where practical.
+2. Select `machine` (Sumomo/coding) or `mergehenna` (Maomao/review) as the brand; support both `dark` and `light` where practical. The consuming app applies its own brand tokens; do not add product-specific brands to this library unless they are shared across products.
 3. Load or install the library stylesheet and optional JavaScript; see [Integration](references/integration.md). Reuse namespaced `.if-*` classes and `--if-*` tokens. Do not fork the stylesheet per screen.
 4. Identify the smallest sufficient pattern. Read [Component map](references/component-map.md); for complex UIs read [Product patterns](references/product-patterns.md).
+   For a keyboard-first list + detail desk, start with `.if-split`, `.if-toolbar`, `.if-queue-item` (use `.is-selected` and `.if-queue-item__name--wrap` for long titles), `.if-kbd`, `.if-code-inline`, `.if-meta`, and `.if-dialog` / `.if-dialog--wide`. Keep product-specific brand tokens in the consuming app.
 5. Implement actual application state and actions using the host framework. HTML showroom interactions are mock behaviors and must not be copied as backend logic.
 6. Verify keyboard focus, responsive layout, semantic status labels, contrast, reduced-motion, error/empty/loading states and product-specific constraints.
 
