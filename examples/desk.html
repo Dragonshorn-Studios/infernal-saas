@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en" data-if-theme="dark" data-if-brand="machine">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c0d13">
+  <title>Infernal UI · List + detail desk</title>
+  <link rel="stylesheet" href="/infernal.css">
+  <style>
+    .demo-nav { display:flex; flex-direction:column; gap:1px; }
+    .demo-nav .if-nav-link { width:100%; }
+    .demo-nav .if-nav-icon { font:600 13px var(--if-mono); }
+    .demo-swatch-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+    .demo-swatch { padding:14px; border:1px solid var(--if-line); border-radius:8px; background:var(--if-surface); }
+    .demo-swatch__chip { height:36px; border-radius:6px; border:1px solid var(--if-line); margin-bottom:8px; }
+    .demo-note { max-width:720px; color:var(--if-text-soft); }
+    .demo-kicker{font:700 10px var(--if-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--if-muted);margin-bottom:9px}
+    .if-viewport-link { font-size:12px; text-decoration:underline; text-underline-offset:3px; color:var(--if-accent); }
+    .if-section { scroll-margin-top:85px; }
+    .desk-split { min-height:28rem; }
+    .desk-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    .desk-action { display:inline-flex; align-items:center; gap:6px; }
+    @media (max-width:900px) { .demo-swatch-row { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<div class="if-app">
+  <aside class="if-sidebar" aria-label="Product navigation">
+    <a class="if-brand" href="/">
+      <span class="if-brand__mark">✳</span>
+      <span>
+        <span class="if-brand__title">Infernal UI</span>
+        <span class="if-brand__caption">Component foundry</span>
+      </span>
+    </a>
+    <nav class="demo-nav">
+      <div class="if-nav-title">Showrooms</div>
+      <a href="/" class="if-nav-link"><span class="if-nav-icon">◇</span><span class="if-nav-text">Component catalogue</span></a>
+      <a href="/maomao/" class="if-nav-link"><span class="if-nav-icon">♜</span><span class="if-nav-text">Maomao · review UX</span></a>
+      <a href="/sumomo/" class="if-nav-link"><span class="if-nav-icon">✧</span><span class="if-nav-text">Sumomo · agent UX</span></a>
+      <a href="/desk.html" class="if-nav-link is-active"><span class="if-nav-icon">☰</span><span class="if-nav-text">List + detail desk</span></a>
+      <div class="if-nav-title" style="margin-top:20px">On this page</div>
+      <a href="#tokens" class="if-nav-link"><span class="if-nav-icon">·</span><span class="if-nav-text">Tokens</span></a>
+      <a href="#queue" class="if-nav-link"><span class="if-nav-icon">·</span><span class="if-nav-text">Queue + detail</span></a>
+      <a href="#detail" class="if-nav-link"><span class="if-nav-icon">·</span><span class="if-nav-text">Record detail</span></a>
+      <a href="#form" class="if-nav-link"><span class="if-nav-icon">·</span><span class="if-nav-text">Form validation</span></a>
+      <a href="#preview" class="if-nav-link"><span class="if-nav-icon">·</span><span class="if-nav-text">Code preview</span></a>
+      <a href="#browse" class="if-nav-link"><span class="if-nav-icon">·</span><span class="if-nav-text">Filtered list</span></a>
+    </nav>
+  </aside>
+  <div class="if-main">
+    <header class="if-topbar">
+      <div class="if-crumbs"><span>Infernal UI</span><span>/</span><strong>List + detail desk</strong></div>
+      <div class="if-row">
+        <label class="if-label" for="brand">Palette</label>
+        <select class="if-select" id="brand" style="width:auto;min-width:11rem">
+          <option value="machine" selected>Machine</option>
+          <option value="mergehenna">Mergehenna</option>
+        </select>
+        <button class="if-button" id="theme-toggle" type="button">☾ Dark</button>
+        <button class="if-button if-button--ghost" id="open-shortcuts" type="button" aria-haspopup="dialog">Shortcuts <kbd class="if-kbd">?</kbd></button>
+      </div>
+    </header>
+    <div class="if-content">
+
+      <section class="if-section" id="tokens">
+        <div class="if-section-heading">
+          <div>
+            <p class="if-eyebrow">Composition</p>
+            <h1 class="if-h1">A dense review desk, not a dashboard</h1>
+          </div>
+        </div>
+        <p class="demo-note">Reference page for list + detail, keyboard hints, filters, inline paths, and meta lists. These primitives follow the current brand accent (Machine or Mergehenna, switched above). Status colours stay the shared tokens. Product-specific palettes belong in the consuming app, not in this library.</p>
+        <div class="demo-swatch-row" style="margin-top:18px">
+          <div class="demo-swatch">
+            <div class="demo-swatch__chip" style="background:var(--if-accent)"></div>
+            <div class="if-caption">Accent</div>
+            <code class="if-mono if-caption">--if-accent</code>
+          </div>
+          <div class="demo-swatch">
+            <div class="demo-swatch__chip" style="background:var(--if-success)"></div>
+            <div class="if-caption">Success</div>
+            <code class="if-mono if-caption">--if-success</code>
+          </div>
+          <div class="demo-swatch">
+            <div class="demo-swatch__chip" style="background:var(--if-warning)"></div>
+            <div class="if-caption">Warning</div>
+            <code class="if-mono if-caption">--if-warning</code>
+          </div>
+        </div>
+      </section>
+
+      <section class="if-section" id="queue">
+        <div class="if-section-heading">
+          <div>
+            <h2 class="if-h1">Queue with a side panel</h2>
+            <p class="if-caption" style="margin:6px 0 0">Move with <kbd class="if-kbd">J</kbd> <kbd class="if-kbd">K</kbd>. Actions: <kbd class="if-kbd">A</kbd> accept, <kbd class="if-kbd">E</kbd> edit, <kbd class="if-kbd">R</kbd> reject. <kbd class="if-kbd">?</kbd> lists shortcuts. Keys are ignored while typing.</p>
+          </div>
+          <span class="if-badge if-badge--info">2 proposed</span>
+        </div>
+        <div class="if-split desk-split">
+          <div class="if-split__list" role="listbox" aria-label="Review queue" id="queue-list">
+            <button class="if-queue-item is-selected" type="button" role="option" aria-selected="true" id="q-1" data-entry="1">
+              <span class="if-queue-item__index">01</span>
+              <span class="if-queue-item__body">
+                <span class="if-row" style="margin-bottom:4px;flex-wrap:wrap">
+                  <span class="if-badge">✦ Decision</span>
+                  <span class="if-badge if-badge--info">Proposed</span>
+                  <span class="if-badge">postgres</span>
+                  <span class="if-badge">laravel</span>
+                </span>
+                <span class="if-queue-item__name if-queue-item__name--wrap">Prefer database constraints over app-only validation, because agents skip the happy path.</span>
+                <span class="if-caption">atlas · <span class="if-code-inline">app/Models/Entry.php</span> · Proposed by agent/oriole · session sess_14</span>
+              </span>
+            </button>
+            <button class="if-queue-item" type="button" role="option" aria-selected="false" id="q-2" data-entry="2">
+              <span class="if-queue-item__index">02</span>
+              <span class="if-queue-item__body">
+                <span class="if-row" style="margin-bottom:4px;flex-wrap:wrap">
+                  <span class="if-badge">⚠ Gotcha</span>
+                  <span class="if-badge if-badge--info">Proposed</span>
+                  <span class="if-badge">mcp</span>
+                </span>
+                <span class="if-queue-item__name if-queue-item__name--wrap">Search results are relevance-ranked, not chronological, so “latest” is the wrong mental model.</span>
+                <span class="if-caption">atlas · <span class="if-code-inline">src/Search/Query.php</span> · Proposed by agent/scout · session sess_22</span>
+              </span>
+            </button>
+            <div class="if-queue-item" aria-hidden="true">
+              <span class="if-queue-item__index">··</span>
+              <span class="if-queue-item__body">
+                <span class="if-skeleton" style="width:70%;margin-bottom:8px"></span>
+                <span class="if-skeleton" style="width:40%"></span>
+              </span>
+            </div>
+          </div>
+          <div class="if-split__detail">
+            <div class="if-panel" id="queue-panel">
+              <div class="if-panel__head">
+                <div>
+                  <div class="if-row" style="flex-wrap:wrap;margin-bottom:4px">
+                    <span class="if-badge" id="detail-type">✦ Decision</span>
+                    <span class="if-badge if-badge--info" id="detail-status">Proposed</span>
+                  </div>
+                  <h2 class="if-h2" id="detail-verdict">Prefer database constraints over app-only validation, because agents skip the happy path.</h2>
+                </div>
+              </div>
+              <div class="if-panel__body if-stack">
+                <div>
+                  <div class="if-eyebrow">Context</div>
+                  <p id="detail-context" style="margin:8px 0 0">Agents writing migrations have shipped schemas that only validate in FormRequest classes. The database then accepts rows the UI would have rejected.</p>
+                </div>
+                <div class="if-card if-card--soft">
+                  <div class="if-eyebrow">Options considered</div>
+                  <ul class="if-stack if-stack--sm" style="margin:10px 0 0;padding:0 0 0 18px" id="detail-options">
+                    <li>Keep validation in the application only. <span class="if-muted">Rejected: too easy for a tool call to bypass.</span></li>
+                    <li>Add constraints and leave the FormRequest as a second line. <span class="if-soft">Chosen.</span></li>
+                  </ul>
+                </div>
+                <div>
+                  <div class="if-eyebrow">Consequences</div>
+                  <p id="detail-consequences" style="margin:8px 0 0">Inserts from artisans and agents fail loudly. Migrations must include the constraints, not only the PHP rules.</p>
+                </div>
+                <dl class="if-meta">
+                  <dt>Project</dt>
+                  <dd id="detail-project">atlas</dd>
+                  <dt>Paths</dt>
+                  <dd><span class="if-code-inline" id="detail-path">app/Models/Entry.php</span></dd>
+                  <dt>Provenance</dt>
+                  <dd id="detail-provenance">Proposed by agent/oriole · session sess_14</dd>
+                </dl>
+              </div>
+              <div class="if-panel__foot">
+                <div class="desk-actions">
+                  <span class="desk-action">
+                    <button class="if-button if-button--primary" type="button" id="accept-btn">Accept</button>
+                    <kbd class="if-kbd">A</kbd>
+                  </span>
+                  <span class="desk-action">
+                    <button class="if-button" type="button" id="edit-btn">Edit, then accept</button>
+                    <kbd class="if-kbd">E</kbd>
+                  </span>
+                  <span class="desk-action">
+                    <button class="if-button if-button--danger" type="button" id="reject-btn">Reject</button>
+                    <kbd class="if-kbd">R</kbd>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="if-grid if-grid--two" style="margin-top:16px">
+          <div class="if-empty">
+            <strong style="color:var(--if-text)">Nothing to review. Your agents are behaving.</strong>
+            <div class="if-caption" style="margin:8px 0 0"><a href="#form" class="if-viewport-link">Add an entry by hand</a></div>
+          </div>
+          <div class="if-banner">
+            Keyboard shortcuts stay in the product app. This library only styles the keys, the dialog, and the selected row.
+          </div>
+        </div>
+      </section>
+
+      <section class="if-section" id="detail">
+        <div class="if-section-heading">
+          <div>
+            <h2 class="if-h1">Record detail and history</h2>
+            <p class="if-caption" style="margin:6px 0 0">Superseded records stay readable. Timeline dots can use status modifiers; raw events use <span class="if-mono">.if-audit</span>.</p>
+          </div>
+        </div>
+        <div class="if-banner" style="margin-bottom:14px">
+          <div>
+            <strong>Replaced by</strong> “Use a Postgres trigger for append-only revision tables, because grants vary by migrator role.”
+            <div class="if-caption" style="margin-top:4px"><a href="#detail" class="if-viewport-link">Open replacement</a></div>
+          </div>
+        </div>
+        <div class="if-stack">
+          <div class="if-row" style="flex-wrap:wrap">
+            <span class="if-badge">⊘ Don't touch</span>
+            <span class="if-badge">Superseded</span>
+          </div>
+          <h2 class="if-h2">Do not drop the revisions table from a migration, because history is the product.</h2>
+          <dl class="if-meta">
+            <dt>Decided by</dt>
+            <dd>Ada</dd>
+            <dt>Project</dt>
+            <dd>atlas</dd>
+            <dt>Paths</dt>
+            <dd><span class="if-code-inline">database/migrations/create_entry_revisions.php</span></dd>
+            <dt>Provenance</dt>
+            <dd>Added by hand</dd>
+          </dl>
+          <div class="if-card if-card--soft">
+            <div class="if-eyebrow">Why this one</div>
+            <p style="margin:8px 0 0">An agent proposed a “cleanup” migration that truncated history. The replacement records a tighter rule about the trigger.</p>
+          </div>
+          <div class="if-grid if-grid--two">
+            <div class="if-panel">
+              <div class="if-panel__head"><h3 class="if-h2">Status history</h3></div>
+              <div class="if-panel__body">
+                <ol class="if-timeline">
+                  <li class="is-muted"><strong>Proposed</strong><div class="if-caption">Added by hand · Ada</div></li>
+                  <li class="is-success"><strong>Accepted</strong><div class="if-caption">Decided by Ada</div></li>
+                  <li class="is-muted"><strong>Superseded</strong><div class="if-caption">Replaced by entry 18 · Decided by Ada</div></li>
+                </ol>
+              </div>
+            </div>
+            <div class="if-panel">
+              <div class="if-panel__head">
+                <h3 class="if-h2">Raw events</h3>
+                <button class="if-button" type="button" id="open-supersede">Supersede…</button>
+              </div>
+              <div class="if-panel__body" style="padding:0">
+                <div class="if-audit"><span class="if-mono if-caption">11:02</span><span>Accepted</span><span class="if-badge if-badge--success">Accepted</span></div>
+                <div class="if-audit"><span class="if-mono if-caption">14:18</span><span>Superseded by entry 18</span><span class="if-badge">Superseded</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="if-section" id="form">
+        <div class="if-section-heading">
+          <div>
+            <h2 class="if-h1">Manual form and inline validation</h2>
+            <p class="if-caption" style="margin:6px 0 0">A secret-scan hit is a field error: show the rule name and the field, never the matched value. <span class="if-mono">.if-field--error</span> now covers input, select, and textarea.</p>
+          </div>
+        </div>
+        <form class="if-panel" id="manual-form">
+          <div class="if-panel__body if-stack">
+            <div class="if-grid if-grid--two">
+              <label class="if-field">
+                <span class="if-label">Type</span>
+                <select class="if-select" name="type">
+                  <option>Decision</option>
+                  <option>Dead end</option>
+                  <option>Don't touch</option>
+                  <option>Gotcha</option>
+                </select>
+              </label>
+              <label class="if-field">
+                <span class="if-label">Project</span>
+                <input class="if-input" name="project" value="atlas">
+              </label>
+            </div>
+            <label class="if-field">
+              <span class="if-label">Verdict line</span>
+              <input class="if-input" name="verdict" placeholder="Don't X, because Y">
+            </label>
+            <label class="if-field if-field--error">
+              <span class="if-label">Context</span>
+              <textarea class="if-textarea" name="context" aria-invalid="true" aria-describedby="context-error">Notes from a local spike. Credentials were pasted here during drafting and must be removed before save.</textarea>
+              <span class="if-error" id="context-error">Secret scan hit on field Context. Rule: generic-api-key. Remove the secret and save again.</span>
+            </label>
+            <label class="if-check"><input type="checkbox" name="accept-now"> Save as accepted (human-created entries only)</label>
+          </div>
+          <div class="if-panel__foot desk-actions">
+            <button class="if-button if-button--primary" type="submit">Save</button>
+            <span class="if-caption">The marked value is never rendered.</span>
+          </div>
+        </form>
+      </section>
+
+      <section class="if-section" id="preview">
+        <div class="if-section-heading">
+          <div>
+            <h2 class="if-h1">What a caller would see</h2>
+            <p class="if-caption" style="margin:6px 0 0">Filters plus a tokenized <span class="if-mono">.if-code</span> block, including light theme.</p>
+          </div>
+        </div>
+        <div class="if-toolbar if-toolbar--flush">
+          <label class="if-field">
+            <span class="if-label">Project</span>
+            <select class="if-select" id="preview-project">
+              <option value="atlas" selected>atlas</option>
+              <option value="maomao">maomao</option>
+            </select>
+          </label>
+          <label class="if-field">
+            <span class="if-label">Tech tags</span>
+            <select class="if-select" id="preview-tag">
+              <option value="postgres" selected>postgres</option>
+              <option value="mcp">mcp</option>
+            </select>
+          </label>
+          <label class="if-field if-toolbar__search">
+            <span class="if-label">Path (optional)</span>
+            <input class="if-input" id="preview-path" value="app/Models/Entry.php">
+          </label>
+        </div>
+        <pre class="if-code" id="preview-output" style="border-top-left-radius:0;border-top-right-radius:0;margin:0">search(project: "atlas", tags: ["postgres"], path: "app/Models/Entry.php")
+
+- type: decision
+  status: proposed
+  verdict: Prefer database constraints over app-only validation, because agents skip the happy path.
+  path: app/Models/Entry.php</pre>
+      </section>
+
+      <section class="if-section" id="browse">
+        <div class="if-section-heading">
+          <div>
+            <h2 class="if-h1">Filterable list</h2>
+            <p class="if-caption" style="margin:6px 0 0">Toolbar plus table. A saved “what not to do” filter is just a preset of type values — product logic, not a new component.</p>
+          </div>
+        </div>
+        <div class="if-toolbar if-toolbar--flush">
+          <label class="if-field if-toolbar__search">
+            <span class="if-label">Search</span>
+            <input class="if-input" id="list-search" type="search" placeholder="Verdict, path, project">
+          </label>
+          <label class="if-field">
+            <span class="if-label">Type</span>
+            <select class="if-select" id="list-type">
+              <option value="all">All types</option>
+              <option value="decision">Decision</option>
+              <option value="dead-end">Dead end</option>
+              <option value="dont-touch">Don't touch</option>
+              <option value="gotcha">Gotcha</option>
+              <option value="avoid">Dead end + Don't touch + Gotcha</option>
+            </select>
+          </label>
+          <label class="if-field">
+            <span class="if-label">Status</span>
+            <select class="if-select" id="list-status">
+              <option value="all">All statuses</option>
+              <option value="proposed">Proposed</option>
+              <option value="accepted">Accepted</option>
+              <option value="rejected">Rejected</option>
+              <option value="superseded">Superseded</option>
+            </select>
+          </label>
+        </div>
+        <div class="if-table-wrap">
+          <table class="if-table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Verdict</th>
+                <th>Status</th>
+                <th>Project / path</th>
+              </tr>
+            </thead>
+            <tbody id="list-body">
+              <tr data-type="decision" data-status="proposed">
+                <td><span class="if-badge">✦ Decision</span></td>
+                <td>Prefer database constraints over app-only validation, because agents skip the happy path.</td>
+                <td><span class="if-badge if-badge--info">Proposed</span></td>
+                <td><span class="if-code-inline">app/Models/Entry.php</span></td>
+              </tr>
+              <tr data-type="gotcha" data-status="proposed">
+                <td><span class="if-badge">⚠ Gotcha</span></td>
+                <td>Search results are relevance-ranked, not chronological, so “latest” is the wrong mental model.</td>
+                <td><span class="if-badge if-badge--info">Proposed</span></td>
+                <td><span class="if-code-inline">src/Search/Query.php</span></td>
+              </tr>
+              <tr data-type="dont-touch" data-status="superseded">
+                <td><span class="if-badge">⊘ Don't touch</span></td>
+                <td>Do not drop the revisions table from a migration, because history is the product.</td>
+                <td><span class="if-badge">Superseded</span></td>
+                <td><span class="if-code-inline">database/migrations/create_entry_revisions.php</span></td>
+              </tr>
+              <tr data-type="dead-end" data-status="accepted">
+                <td><span class="if-badge">✕ Dead end</span></td>
+                <td>Do not store entries as Markdown files, because search and history need a database.</td>
+                <td><span class="if-badge if-badge--success">Accepted</span></td>
+                <td>atlas</td>
+              </tr>
+              <tr data-type="dont-touch" data-status="accepted">
+                <td><span class="if-badge">⊘ Don't touch</span></td>
+                <td>Do not auto-accept agent proposals, because a human must decide.</td>
+                <td><span class="if-badge if-badge--success">Accepted</span></td>
+                <td>atlas · Decided by Ada</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="if-caption" id="list-count" style="margin-top:10px">5 entries</p>
+      </section>
+
+      <p class="if-caption">Infernal UI ·
+        <a class="if-viewport-link" href="/">Components</a> ·
+        <a class="if-viewport-link" href="/maomao/">Maomao</a> ·
+        <a class="if-viewport-link" href="/sumomo/">Sumomo</a> ·
+        <a class="if-viewport-link" href="/desk.html">Desk</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<dialog class="if-dialog" id="reject-dialog" aria-labelledby="reject-title">
+  <form method="dialog" id="reject-form">
+    <div class="if-dialog__head">
+      <h2 class="if-h2" id="reject-title">Reject this proposal</h2>
+    </div>
+    <div class="if-dialog__body">
+      <label class="if-field">
+        <span class="if-label">Why reject? This stays in history.</span>
+        <textarea class="if-textarea" id="reject-reason" name="reason" required placeholder="The reason is part of the record."></textarea>
+      </label>
+    </div>
+    <div class="if-dialog__foot">
+      <button class="if-button if-button--ghost" value="cancel" type="submit">Cancel</button>
+      <button class="if-button if-button--danger" value="reject" type="submit">Reject</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="if-dialog if-dialog--wide" id="supersede-dialog" aria-labelledby="supersede-title">
+  <form method="dialog" id="supersede-form">
+    <div class="if-dialog__head">
+      <h2 class="if-h2" id="supersede-title">Supersede with another entry</h2>
+    </div>
+    <div class="if-dialog__body">
+      <label class="if-field">
+        <span class="if-label">Replacement</span>
+        <select class="if-select" name="replacement" required>
+          <option value="18">#18 · Use a Postgres trigger for append-only revision tables…</option>
+          <option value="4">#4 · Do not auto-accept agent proposals…</option>
+        </select>
+      </label>
+    </div>
+    <div class="if-dialog__foot">
+      <button class="if-button if-button--ghost" value="cancel" type="submit">Cancel</button>
+      <button class="if-button if-button--primary" value="supersede" type="submit">Supersede</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="if-dialog if-dialog--wide" id="shortcuts-dialog" aria-labelledby="shortcuts-title">
+  <div class="if-dialog__head">
+    <h2 class="if-h2" id="shortcuts-title">Keyboard shortcuts</h2>
+  </div>
+  <div class="if-dialog__body">
+    <div class="if-command-list">
+      <div class="if-command-row"><span>Next row</span><kbd>J</kbd></div>
+      <div class="if-command-row"><span>Previous row</span><kbd>K</kbd></div>
+      <div class="if-command-row"><span>Accept</span><kbd>A</kbd></div>
+      <div class="if-command-row"><span>Edit, then accept</span><kbd>E</kbd></div>
+      <div class="if-command-row"><span>Reject (reason required)</span><kbd>R</kbd></div>
+      <div class="if-command-row"><span>This list</span><kbd>?</kbd></div>
+    </div>
+  </div>
+  <div class="if-dialog__foot">
+    <button class="if-button" type="button" id="close-shortcuts">Close</button>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const $ = (id) => document.getElementById(id);
+  const entries = {
+    1: {
+      type: '✦ Decision',
+      status: 'Proposed',
+      verdict: 'Prefer database constraints over app-only validation, because agents skip the happy path.',
+      context: 'Agents writing migrations have shipped schemas that only validate in FormRequest classes. The database then accepts rows the UI would have rejected.',
+      options: '<li>Keep validation in the application only. <span class="if-muted">Rejected: too easy for a tool call to bypass.</span></li><li>Add constraints and leave the FormRequest as a second line. <span class="if-soft">Chosen.</span></li>',
+      consequences: 'Inserts from artisans and agents fail loudly. Migrations must include the constraints, not only the PHP rules.',
+      project: 'atlas',
+      path: 'app/Models/Entry.php',
+      provenance: 'Proposed by agent/oriole · session sess_14'
+    },
+    2: {
+      type: '⚠ Gotcha',
+      status: 'Proposed',
+      verdict: 'Search results are relevance-ranked, not chronological, so “latest” is the wrong mental model.',
+      context: 'A caller asked for “the newest gotcha” and received the best lexical match instead. The API has no recency sort.',
+      options: '<li>Add a created_at sort flag. <span class="if-muted">Rejected for now: one search path is enough for the first cut.</span></li><li>Document the ranking and keep a single search. <span class="if-soft">Chosen.</span></li>',
+      consequences: 'Humans debugging “why did the agent miss this?” should look at tags and path, not at the clock.',
+      project: 'atlas',
+      path: 'src/Search/Query.php',
+      provenance: 'Proposed by agent/scout · session sess_22'
+    }
+  };
+
+  function typingTarget(el) {
+    if (!el) return false;
+    const tag = el.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+  }
+  function dialogOpen() {
+    return [...document.querySelectorAll('dialog')].some((d) => d.open);
+  }
+
+  const items = [...document.querySelectorAll('#queue-list [data-entry]')];
+  function selectEntry(id, { focus } = {}) {
+    items.forEach((item) => {
+      const on = item.dataset.entry === String(id);
+      item.classList.toggle('is-selected', on);
+      item.setAttribute('aria-selected', String(on));
+      if (on && focus) item.focus();
+    });
+    const data = entries[id];
+    if (!data) return;
+    $('detail-type').textContent = data.type;
+    $('detail-status').textContent = data.status;
+    $('detail-verdict').textContent = data.verdict;
+    $('detail-context').textContent = data.context;
+    $('detail-options').innerHTML = data.options;
+    $('detail-consequences').textContent = data.consequences;
+    $('detail-project').textContent = data.project;
+    $('detail-path').textContent = data.path;
+    $('detail-provenance').textContent = data.provenance;
+  }
+  function currentIndex() {
+    return items.findIndex((item) => item.classList.contains('is-selected'));
+  }
+  items.forEach((item) => item.addEventListener('click', () => selectEntry(item.dataset.entry)));
+
+  const params = new URLSearchParams(location.search);
+  if (['dark', 'light'].includes(params.get('theme'))) {
+    root.dataset.ifTheme = params.get('theme');
+    $('theme-toggle').textContent = params.get('theme') === 'dark' ? '☾ Dark' : '☀ Light';
+  }
+  if (['machine', 'mergehenna'].includes(params.get('brand'))) {
+    root.dataset.ifBrand = params.get('brand');
+    $('brand').value = params.get('brand');
+  }
+  if (params.get('only')) {
+    document.querySelectorAll('.if-content .if-section').forEach((sec) => {
+      if (sec.id !== params.get('only')) sec.hidden = true;
+    });
+  }
+  $('brand').addEventListener('change', (e) => { root.dataset.ifBrand = e.target.value; });
+  $('theme-toggle').addEventListener('click', () => {
+    root.dataset.ifTheme = root.dataset.ifTheme === 'dark' ? 'light' : 'dark';
+    $('theme-toggle').textContent = root.dataset.ifTheme === 'dark' ? '☾ Dark' : '☀ Light';
+  });
+
+  const rejectDialog = $('reject-dialog');
+  const supersedeDialog = $('supersede-dialog');
+  const shortcutsDialog = $('shortcuts-dialog');
+  $('reject-btn').addEventListener('click', () => rejectDialog.showModal());
+  $('open-supersede').addEventListener('click', () => supersedeDialog.showModal());
+  $('open-shortcuts').addEventListener('click', () => shortcutsDialog.showModal());
+  $('close-shortcuts').addEventListener('click', () => shortcutsDialog.close());
+  if (params.get('dialog') === 'shortcuts') shortcutsDialog.showModal();
+  if (params.get('dialog') === 'reject') rejectDialog.showModal();
+  $('accept-btn').addEventListener('click', () => $('detail-status').textContent = 'Accepted');
+  $('edit-btn').addEventListener('click', () => { location.hash = '#form'; $('manual-form').querySelector('input,textarea,select')?.focus(); });
+  $('manual-form').addEventListener('submit', (e) => e.preventDefault());
+  $('reject-form').addEventListener('submit', (e) => {
+    if (e.submitter?.value === 'reject' && !$('reject-reason').value.trim()) {
+      e.preventDefault();
+      $('reject-reason').focus();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') return;
+    if (e.key === '?' && !typingTarget(e.target)) {
+      e.preventDefault();
+      shortcutsDialog.showModal();
+      return;
+    }
+    if (dialogOpen() || typingTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+    const key = e.key.toLowerCase();
+    if (key === 'j' || key === 'k') {
+      e.preventDefault();
+      const next = currentIndex() + (key === 'j' ? 1 : -1);
+      const item = items[(next + items.length) % items.length];
+      selectEntry(item.dataset.entry, { focus: true });
+    } else if (key === 'a') {
+      e.preventDefault();
+      $('accept-btn').click();
+    } else if (key === 'e') {
+      e.preventDefault();
+      $('edit-btn').click();
+    } else if (key === 'r') {
+      e.preventDefault();
+      $('reject-btn').click();
+    }
+  });
+
+  function updatePreview() {
+    const project = $('preview-project').value;
+    const tag = $('preview-tag').value;
+    const path = $('preview-path').value.trim();
+    const pathPart = path ? `, path: "${path}"` : '';
+    $('preview-output').textContent =
+`search(project: "${project}", tags: ["${tag}"]${pathPart})
+
+- type: decision
+  status: proposed
+  verdict: Prefer database constraints over app-only validation, because agents skip the happy path.
+  path: ${path || 'app/Models/Entry.php'}`;
+  }
+  ['preview-project', 'preview-tag', 'preview-path'].forEach((id) => $(id).addEventListener('input', updatePreview));
+
+  function filterList() {
+    const q = $('list-search').value.toLowerCase();
+    const type = $('list-type').value;
+    const status = $('list-status').value;
+    let n = 0;
+    document.querySelectorAll('#list-body tr').forEach((row) => {
+      const typeOk = type === 'all' || row.dataset.type === type || (type === 'avoid' && ['dead-end', 'dont-touch', 'gotcha'].includes(row.dataset.type));
+      const statusOk = status === 'all' || row.dataset.status === status;
+      const textOk = !q || row.textContent.toLowerCase().includes(q);
+      const show = typeOk && statusOk && textOk;
+      row.hidden = !show;
+      if (show) n += 1;
+    });
+    $('list-count').textContent = n + (n === 1 ? ' entry' : ' entries');
+  }
+  ['list-search', 'list-type', 'list-status'].forEach((id) => $(id).addEventListener('input', filterList));
+})();
+</script>
+</body>
+</html>

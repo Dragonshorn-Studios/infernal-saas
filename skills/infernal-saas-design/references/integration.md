@@ -20,6 +20,6 @@ const cleanup = bindTabs(document);
 
 The tabs utility expects `[data-if-tablist]` containing `[role=tab][aria-controls]` referencing a panel ID. The rail utility expects buttons with `data-if-rail-area` and accepts an `onChange(area)` callback that lets the host render contextual sidebar contents. Keep pinned workspace state in the app, not the library.
 
-Token usage: `var(--if-bg)`, `var(--if-surface)`, `var(--if-text)`, `var(--if-accent)`, `var(--if-line)`, `var(--if-success)`, `var(--if-danger)`.
+Token usage: `var(--if-bg)`, `var(--if-surface)`, `var(--if-text)`, `var(--if-accent)`, `var(--if-line)`, `var(--if-success)`, `var(--if-danger)`, `var(--if-code-bg)`, `var(--if-code-text)`, `var(--if-code-line)`.
 
 Do not assume GitHub Pages is configured merely because the workflow exists. If not enabled, import local files. A tagged release offers an immutable source reference; `main` and the unversioned Pages asset are mutable.
