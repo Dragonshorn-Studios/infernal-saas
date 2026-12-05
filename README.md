@@ -8,6 +8,7 @@ CSS components and a few optional JavaScript helpers used by Dragonshorn Studios
 - [Maomao](https://dragonshorn-studios.github.io/infernal-saas/maomao/)
 - [Sumomo](https://dragonshorn-studios.github.io/infernal-saas/sumomo/)
 - [Side rail](https://dragonshorn-studios.github.io/infernal-saas/rail.html)
+- [List + detail desk](https://dragonshorn-studios.github.io/infernal-saas/desk.html)
 
 The examples use mock data.
 

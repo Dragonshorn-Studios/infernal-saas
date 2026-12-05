@@ -8,7 +8,7 @@ import { checkBehaviors } from './behavior.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const build = spawnSync(process.execPath, ['scripts/build.mjs'], { cwd: root, encoding: 'utf8' });
 if (build.status !== 0) throw new Error(build.stderr || build.stdout || 'Build failed');
-for (const page of ['index.html', 'rail.html', 'maomao/index.html', 'maomao/screen.html', 'sumomo/index.html', 'sumomo/screen.html']) {
+for (const page of ['index.html', 'rail.html', 'desk.html', 'maomao/index.html', 'maomao/screen.html', 'sumomo/index.html', 'sumomo/screen.html']) {
   const html = await readFile(join(root, 'site', page), 'utf8');
   for (const source of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(source[1]);
   for (const source of html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)) {
