@@ -4,7 +4,10 @@
   "private": true,
   "description": "Framework-neutral Infernal SaaS UI tokens, components, and optional navigation behaviors",
   "type": "module",
-  "files": ["dist/infernal.css", "dist/infernal.js"],
+  "files": [
+    "dist/infernal.css",
+    "dist/infernal.js"
+  ],
   "exports": {
     ".": "./dist/infernal.js",
     "./styles.css": "./dist/infernal.css"
@@ -13,5 +16,10 @@
     "build": "node scripts/build.mjs",
     "check": "node scripts/check.mjs"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.4"
+  }
 }

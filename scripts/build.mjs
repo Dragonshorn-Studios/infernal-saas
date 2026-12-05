@@ -33,7 +33,9 @@ async function copyExamples(dir) {
     const to = join(site, relative(join(root, 'examples'), from));
     await mkdir(dirname(to), { recursive: true });
     const html = await readFile(from, 'utf8');
-    const rewritten = html.replace(/\b(href|src)="(\/[^"?#]*)([?#][^"]*)?"/g, (_match, attr, path, suffix = '') => `${attr}="${remap(path)}${suffix}"`);
+    const rewritten = html
+      .replace(/\b(href|src)="(\/[^"?#]*)([?#][^"]*)?"/g, (_match, attr, path, suffix = '') => `${attr}="${remap(path)}${suffix}"`)
+      .replace(/from (["'])(\/[^"']+)\1/g, (_match, quote, path) => `from ${quote}${remap(path)}${quote}`);
     await writeFile(to, rewritten);
   }
 }
